@@ -1,0 +1,287 @@
+{
+  "info": {
+    "_postman_id": "a74e40fa-4546-4daf-a537-3df47e4df2c2",
+    "name": "AI Personal Finance Coach MVP",
+    "description": "Hackathon MVP endpoints for quick demo",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth - Register",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"Hackathon User\",\n  \"phone\": \"{{phone}}\",\n  \"password\": \"{{password}}\",\n  \"salary_date\": 5\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/auth/register"
+      }
+    },
+    {
+      "name": "Auth - Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "let data = pm.response.json();",
+              "pm.collectionVariables.set('token', data.access_token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"phone\": \"{{phone}}\",\n  \"password\": \"{{password}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/auth/login"
+      }
+    },
+    {
+      "name": "Demo - Run Full",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/demo/run"
+      }
+    },
+    {
+      "name": "Analytics - Dashboard",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/analytics/dashboard"
+      }
+    },
+    {
+      "name": "Analytics - Weekly Report",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/analytics/weekly-report"
+      }
+    },
+    {
+      "name": "Analytics - Generate Insights",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/analytics/insights/generate"
+      }
+    },
+    {
+      "name": "AI - Chat",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"Qanday qilib oyiga 1 mln tejayman?\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/ai/chat"
+      }
+    },
+    {
+      "name": "Goals - Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Travel\",\n  \"target_amount\": 5000000\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/goals"
+      }
+    },
+    {
+      "name": "Goals - List",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/goals"
+      }
+    },
+    {
+      "name": "Planning - Create Budget",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"category\": \"taxi\",\n  \"monthly_limit\": 200000,\n  \"month_key\": \"{{monthKey}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/planning/budgets"
+      }
+    },
+    {
+      "name": "Planning - Auto Save",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"percent\": 10,\n  \"enabled\": true\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/planning/auto-save"
+      }
+    },
+    {
+      "name": "Planning - Salary Mode",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"salary_amount\": 4200000,\n  \"savings_percent\": 20,\n  \"essentials_percent\": 30,\n  \"emergency_percent\": 10,\n  \"create_income_transaction\": true\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/planning/salary-mode"
+      }
+    },
+    {
+      "name": "Alerts - Check",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/analytics/alerts/check"
+      }
+    },
+    {
+      "name": "Alerts - History",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/analytics/alerts/history"
+      }
+    },
+    {
+      "name": "Admin - Stats",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/analytics/admin/stats"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "phone",
+      "value": "+998901234567"
+    },
+    {
+      "key": "password",
+      "value": "demo1234"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "monthKey",
+      "value": "2026-04"
+    }
+  ]
+}

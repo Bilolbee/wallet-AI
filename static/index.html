@@ -1,0 +1,1082 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SarfSense | ИИ‑финансовый коуч</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f8f4;
+      --surface: #ffffff;
+      --surface-soft: #f9fbf8;
+      --text: #0f172a;
+      --muted: #4b5563;
+      --line: #d9e2d6;
+      --primary: #0f766e;
+      --primary-strong: #0b5f59;
+      --accent: #b45309;
+      --danger: #b91c1c;
+      --success: #166534;
+      --shadow: 0 14px 40px rgba(15, 23, 42, 0.08);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans", "Trebuchet MS", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 0%, rgba(180, 83, 9, 0.16), transparent 35%),
+        radial-gradient(circle at 100% 20%, rgba(15, 118, 110, 0.17), transparent 45%),
+        linear-gradient(180deg, #f7fbf7 0%, #f2f5ef 100%);
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-main {
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(120deg, rgba(15, 118, 110, 0.13), rgba(180, 83, 9, 0.09)),
+        var(--surface);
+    }
+
+    .hero-main::after {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      right: -60px;
+      top: -70px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(15, 118, 110, 0.20), transparent 70%);
+      pointer-events: none;
+    }
+
+    .brand {
+      font-family: "Sora", "Segoe UI", sans-serif;
+      font-size: clamp(1.5rem, 2.8vw, 2.3rem);
+      letter-spacing: 0.02em;
+      margin: 0;
+      font-weight: 800;
+    }
+
+    .brand span { color: var(--primary); }
+
+    .subtitle {
+      margin: 10px 0 16px;
+      color: var(--muted);
+      max-width: 62ch;
+      line-height: 1.5;
+    }
+
+    .hero-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: #eff7f3;
+      border: 1px solid #d7ebe2;
+      color: #0f3f3c;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .hero-side {
+      padding: 20px;
+      display: grid;
+      gap: 12px;
+      align-content: center;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+    }
+
+    .status-dot::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #9ca3af;
+      box-shadow: 0 0 0 5px rgba(156, 163, 175, 0.18);
+    }
+
+    .status-dot.ok::before {
+      background: #22c55e;
+      box-shadow: 0 0 0 5px rgba(34, 197, 94, 0.18);
+    }
+
+    .status-dot.warn::before {
+      background: #f59e0b;
+      box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.18);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .side-panel,
+    .content-panel {
+      padding: 14px;
+    }
+
+    .section-title {
+      margin: 2px 0 10px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #334155;
+      font-weight: 700;
+    }
+
+    .group {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      background: var(--surface-soft);
+      margin-bottom: 10px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .col {
+      display: grid;
+      gap: 8px;
+    }
+
+    input,
+    button {
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      min-height: 40px;
+      transition: 180ms ease;
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid #cfdacb;
+      padding: 10px 11px;
+      outline: none;
+      font-family: "IBM Plex Sans", sans-serif;
+      background: #fff;
+    }
+
+    input:focus {
+      border-color: #8cb8a8;
+      box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.12);
+    }
+
+    button {
+      border: none;
+      padding: 10px 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      background: var(--primary);
+      font-family: "IBM Plex Sans", sans-serif;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+    button:disabled {
+      opacity: 0.65;
+      cursor: wait;
+      transform: none;
+    }
+
+    .btn-soft {
+      background: #ecf3ef;
+      color: #1f2937;
+      border: 1px solid #cfddce;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .mini-note {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      position: sticky;
+      top: 10px;
+      z-index: 4;
+      background: rgba(246, 248, 244, 0.8);
+      backdrop-filter: blur(6px);
+      padding: 8px;
+      border-radius: 12px;
+      border: 1px solid #dae4d8;
+    }
+
+    .tabs button {
+      min-height: 38px;
+      border-radius: 10px;
+      background: #e7efe7;
+      color: #243b3a;
+      border: 1px solid #d2ddd3;
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+
+    .tabs button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 10px 26px rgba(15, 118, 110, 0.28);
+    }
+
+    .tab.hidden { display: none; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .kpi {
+      background: linear-gradient(160deg, #fbfefb 0%, #f3faf7 100%);
+      border: 1px solid #dce7dc;
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .kpi .label {
+      color: #475569;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+
+    .kpi .value {
+      font-family: "Sora", sans-serif;
+      font-size: clamp(1rem, 1.9vw, 1.35rem);
+      font-weight: 700;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .panel h3 {
+      margin: 4px 0 10px;
+      font-size: 15px;
+      font-family: "Sora", sans-serif;
+    }
+
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border-radius: 12px;
+      padding: 12px;
+      background: #0f172a;
+      color: #c7d2fe;
+      max-height: 260px;
+      overflow: auto;
+      border: 1px solid #1e293b;
+      font-size: 12px;
+    }
+
+    .history {
+      border: 1px solid #dbe5dc;
+      border-radius: 12px;
+      padding: 10px;
+      background: #fdfefd;
+      max-height: 290px;
+      overflow: auto;
+    }
+
+    .history-item {
+      border-bottom: 1px solid #e5ece6;
+      padding: 9px 0;
+      font-size: 13px;
+    }
+
+    .history-item:last-child { border-bottom: none; }
+
+    canvas {
+      width: 100% !important;
+      max-height: 320px;
+    }
+
+    .toast-stack {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      display: grid;
+      gap: 8px;
+      z-index: 20;
+      max-width: min(92vw, 380px);
+    }
+
+    .toast {
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 13px;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.17);
+      animation: slideUp 300ms ease;
+    }
+
+    .toast.info { background: #1d4ed8; }
+    .toast.success { background: #166534; }
+    .toast.error { background: #b91c1c; }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(8px);
+      animation: revealIn 480ms ease forwards;
+    }
+
+    .reveal.delay-1 { animation-delay: 120ms; }
+    .reveal.delay-2 { animation-delay: 180ms; }
+
+    @keyframes revealIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 1080px) {
+      .hero { grid-template-columns: 1fr; }
+      .workspace { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tabs { position: static; }
+    }
+
+    @media (max-width: 640px) {
+      .page { padding: 12px; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      button { width: 100%; }
+      .row > button { flex: 1; min-width: 120px; }
+      .row > input { min-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero reveal">
+      <div class="hero-main card">
+        <h1 class="brand"><span>SarfSense</span> Финансовый коуч</h1>
+        <p class="subtitle">
+          Профессиональная демо‑консоль для умного контроля расходов: от аналитики транзакций до ИИ‑коучинга,
+          алертов по бюджету и сценариев накопления по целям.
+        </p>
+        <div class="hero-pills">
+          <div class="pill">ИИ‑чат коуч</div>
+          <div class="pill">Еженедельные инсайты</div>
+          <div class="pill">Бюджеты и алерты</div>
+          <div class="pill">Режим зарплаты + автосейв</div>
+        </div>
+      </div>
+      <div class="hero-side card">
+        <div class="status-row">
+          <span>Статус API</span>
+          <span id="apiStatus" class="status-dot warn">Проверка</span>
+        </div>
+        <div class="status-row">
+          <span>Статус авторизации</span>
+          <span id="authState" class="status-dot warn">Не выполнен вход</span>
+        </div>
+        <div class="status-row">
+          <span>Текущая модель</span>
+          <strong>Правила + опционально LLM</strong>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="side-panel card reveal delay-1">
+        <h2 class="section-title">Доступ и демо</h2>
+
+        <div class="group col">
+          <input id="phone" placeholder="Телефон (+998901234567)" />
+          <input id="password" type="password" placeholder="Пароль" />
+          <div class="row">
+            <button id="loginBtn">Войти</button>
+            <button id="registerBtn" class="btn-soft">Регистрация</button>
+          </div>
+          <button id="meBtn" class="btn-soft">Мой профиль</button>
+        </div>
+
+        <div class="group col">
+          <input id="fullName" placeholder="ФИО (для регистрации)" />
+          <input id="salaryDate" type="number" placeholder="День зарплаты (1-31)" />
+          <div class="row">
+            <button id="runDemoBtn" class="btn-accent">Запустить полное демо</button>
+            <button id="seedTxBtn" class="btn-soft">Импорт демо‑транзакций</button>
+          </div>
+          <p class="mini-note">
+            Быстрый старт: войдите под демо‑пользователем и нажмите <strong>Запустить полное демо</strong>, чтобы загрузить KPI и инсайты в один клик.
+          </p>
+        </div>
+      </aside>
+
+      <section class="content-panel card reveal delay-2">
+        <nav class="tabs row">
+          <button data-tab="home" class="active">Главная</button>
+          <button data-tab="analytics">Аналитика</button>
+          <button data-tab="goals">Цели</button>
+          <button data-tab="planning">Планирование</button>
+          <button data-tab="ai">ИИ</button>
+          <button data-tab="admin">Админ</button>
+        </nav>
+
+        <section id="home" class="tab">
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="label">Общий баланс</div>
+              <div id="kpiBalance" class="value">-</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Расходы за месяц</div>
+              <div id="kpiSpent" class="value">-</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Прогресс накоплений</div>
+              <div id="kpiProgress" class="value">-</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Совет ИИ</div>
+              <div id="kpiTip" class="value" style="font-size: 0.95rem; line-height: 1.35;">-</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Тренд дашборда</h3>
+            <div class="row" style="margin-bottom: 10px;">
+              <button id="dashboardBtn">Загрузить дашборд</button>
+              <button id="txListBtn" class="btn-soft">Загрузить транзакции</button>
+            </div>
+            <canvas id="trendChart"></canvas>
+          </div>
+
+          <div class="panel">
+            <h3>Последние транзакции</h3>
+            <pre id="txOut"></pre>
+          </div>
+
+          <div class="panel">
+            <h3>Исходный JSON дашборда</h3>
+            <pre id="dashboardOut"></pre>
+          </div>
+        </section>
+
+        <section id="analytics" class="tab hidden">
+          <div class="panel">
+            <h3>Недельный отчёт и структура категорий</h3>
+            <div class="row" style="margin-bottom: 10px;">
+              <button id="weeklyBtn">Недельный отчёт</button>
+              <button id="weeklyGenBtn" class="btn-accent">Сгенерировать и сохранить</button>
+            </div>
+            <canvas id="categoryChart"></canvas>
+            <pre id="weeklyOut" style="margin-top: 10px;"></pre>
+          </div>
+
+          <div class="panel">
+            <h3>Монитор алертов</h3>
+            <div class="row" style="margin-bottom: 10px;">
+              <button id="alertCheckBtn">Проверить алерты</button>
+              <button id="alertListBtn" class="btn-soft">Список алертов</button>
+              <button id="alertHistoryBtn" class="btn-accent">История</button>
+            </div>
+            <pre id="alertOut"></pre>
+            <div id="historyBox" class="history" style="margin-top: 10px;"></div>
+          </div>
+        </section>
+
+        <section id="goals" class="tab hidden">
+          <div class="panel">
+            <h3>Управление целями</h3>
+            <div class="row">
+              <input id="goalTitle" placeholder="Название цели" />
+              <input id="goalAmount" type="number" placeholder="Целевая сумма" />
+              <button id="goalCreateBtn">Создать цель</button>
+              <button id="goalListBtn" class="btn-soft">Список целей</button>
+            </div>
+            <div class="row" style="margin-top: 8px;">
+              <input id="goalId" type="number" placeholder="ID цели" />
+              <input id="goalTopupAmount" type="number" placeholder="Сумма пополнения" />
+              <button id="goalTopupBtn" class="btn-accent">Пополнить цель</button>
+            </div>
+            <pre id="goalOut" style="margin-top: 10px;"></pre>
+          </div>
+        </section>
+
+        <section id="planning" class="tab hidden">
+          <div class="panel">
+            <h3>Планировщик бюджета</h3>
+            <div class="row">
+              <input id="budgetCategory" placeholder="Категория (taxi)" />
+              <input id="budgetLimit" type="number" placeholder="Лимит на месяц" />
+              <input id="budgetMonth" placeholder="YYYY-MM" />
+              <button id="budgetCreateBtn">Создать бюджет</button>
+              <button id="budgetListBtn" class="btn-soft">Список бюджетов</button>
+            </div>
+            <pre id="budgetOut" style="margin-top: 10px;"></pre>
+          </div>
+
+          <div class="panel">
+            <h3>Автосейв и режим зарплаты</h3>
+            <div class="row">
+              <input id="autoSavePercent" type="number" placeholder="Автосейв %" />
+              <button id="autoSaveSetBtn">Установить автосейв</button>
+              <button id="autoSaveGetBtn" class="btn-soft">Получить автосейв</button>
+            </div>
+            <div class="row" style="margin-top: 8px;">
+              <input id="salaryAmount" type="number" placeholder="Сумма зарплаты" />
+              <button id="salaryModeBtn" class="btn-accent">Запустить режим зарплаты</button>
+            </div>
+            <pre id="planOut" style="margin-top: 10px;"></pre>
+          </div>
+        </section>
+
+        <section id="ai" class="tab hidden">
+          <div class="panel">
+            <h3>Генератор инсайтов</h3>
+            <div class="row" style="margin-bottom: 10px;">
+              <button id="insightGenBtn">Сгенерировать инсайты</button>
+              <button id="insightListBtn" class="btn-soft">Список инсайтов</button>
+            </div>
+            <pre id="insightOut"></pre>
+          </div>
+
+          <div class="panel">
+            <h3>Чат с ИИ‑коучем</h3>
+            <div class="row" style="margin-bottom: 10px;">
+              <input id="chatInput" placeholder="Как мне откладывать 1 млн в месяц?" style="flex: 1;" />
+              <button id="chatAskBtn" class="btn-accent">Спросить ИИ‑коуча</button>
+            </div>
+            <pre id="chatOut"></pre>
+          </div>
+        </section>
+
+        <section id="admin" class="tab hidden">
+          <div class="panel">
+            <h3>Админ‑статистика</h3>
+            <button id="adminStatsBtn">Загрузить админ‑статистику</button>
+            <pre id="adminOut" style="margin-top: 10px;"></pre>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div id="toastStack" class="toast-stack"></div>
+
+  <script>
+    let token = localStorage.getItem("token") || "";
+    const BASE = "/api/v1";
+    let trendChart;
+    let categoryChart;
+
+    function authHeader() {
+      return token ? { Authorization: `Bearer ${token}` } : {};
+    }
+
+    function extractError(data) {
+      if (!data) return "Неизвестная ошибка";
+      if (typeof data === "string") return data;
+      if (data.detail) {
+        if (typeof data.detail === "string") return data.detail;
+        return JSON.stringify(data.detail);
+      }
+      return JSON.stringify(data);
+    }
+
+    async function call(method, path, body) {
+      const res = await fetch(BASE + path, {
+        method,
+        headers: { "Content-Type": "application/json", ...authHeader() },
+        body: body ? JSON.stringify(body) : undefined
+      });
+      const txt = await res.text();
+      let data;
+      try { data = JSON.parse(txt); } catch { data = txt; }
+      if (!res.ok) throw new Error(extractError(data));
+      return data;
+    }
+
+    function notify(message, type = "info", timeout = 2800) {
+      const stack = document.getElementById("toastStack");
+      const el = document.createElement("div");
+      el.className = `toast ${type}`;
+      el.textContent = message;
+      stack.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(10px)";
+        setTimeout(() => el.remove(), 220);
+      }, timeout);
+    }
+
+    function setBusy(btn, busy) {
+      if (!btn) return;
+      if (busy) {
+        btn.dataset.oldText = btn.textContent;
+        btn.textContent = "Подождите...";
+        btn.disabled = true;
+      } else {
+        btn.textContent = btn.dataset.oldText || btn.textContent;
+        btn.disabled = false;
+      }
+    }
+
+    async function withBusy(id, fn) {
+      const btn = document.getElementById(id);
+      try {
+        setBusy(btn, true);
+        await fn();
+      } finally {
+        setBusy(btn, false);
+      }
+    }
+
+    function money(v) {
+      if (v === null || v === undefined) return "-";
+      return `${Number(v).toLocaleString()} UZS`;
+    }
+
+    function out(id, data) {
+      document.getElementById(id).textContent = JSON.stringify(data, null, 2);
+    }
+
+    function updateKpi(d) {
+      document.getElementById("kpiBalance").textContent = money(d.total_balance);
+      document.getElementById("kpiSpent").textContent = money(d.this_month_spent);
+      document.getElementById("kpiProgress").textContent = `${d.savings_progress_percent}%`;
+      document.getElementById("kpiTip").textContent = d.ai_tip || "-";
+    }
+
+    function renderTrend(data) {
+      const labels = data.map(x => x.date);
+      const values = data.map(x => Number(x.spent));
+      if (trendChart) trendChart.destroy();
+      trendChart = new Chart(document.getElementById("trendChart"), {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label: "Ежедневные расходы",
+            data: values,
+            borderColor: "#0f766e",
+            backgroundColor: "rgba(15,118,110,0.12)",
+            fill: true,
+            tension: 0.35,
+            pointRadius: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: true } },
+          scales: {
+            y: { grid: { color: "rgba(15,23,42,0.08)" } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function renderCategoryPie(breakdown) {
+      const labels = Object.keys(breakdown || {});
+      const values = labels.map(k => Number(breakdown[k]));
+      if (categoryChart) categoryChart.destroy();
+      categoryChart = new Chart(document.getElementById("categoryChart"), {
+        type: "doughnut",
+        data: {
+          labels,
+          datasets: [{
+            data: values,
+            backgroundColor: ["#0f766e", "#f59e0b", "#3b82f6", "#ef4444", "#22c55e", "#14b8a6"]
+          }]
+        },
+        options: { responsive: true, cutout: "55%" }
+      });
+    }
+
+    function renderHistory(items) {
+      const box = document.getElementById("historyBox");
+      if (!items.length) {
+        box.innerHTML = "<div class='mini-note'>История алертов пока пуста</div>";
+        return;
+      }
+      box.innerHTML = items.map(it => `
+        <div class="history-item">
+          <div><strong>${it.type}</strong> · ${it.status}</div>
+          <div>${it.message}</div>
+          <div class="mini-note">${it.triggered_at || "-"}</div>
+        </div>
+      `).join("");
+    }
+
+    function setAuthState(loggedIn) {
+      const el = document.getElementById("authState");
+      if (loggedIn) {
+        el.className = "status-dot ok";
+        el.textContent = "Вход выполнен";
+      } else {
+        el.className = "status-dot warn";
+        el.textContent = "Не выполнен вход";
+      }
+    }
+
+    async function pingApi() {
+      const el = document.getElementById("apiStatus");
+      try {
+        const res = await fetch("/health");
+        if (!res.ok) throw new Error("Проверка состояния не прошла");
+        el.className = "status-dot ok";
+        el.textContent = "Онлайн";
+      } catch {
+        el.className = "status-dot warn";
+        el.textContent = "Недоступно";
+      }
+    }
+
+    async function loadDashboard() {
+      const d = await call("GET", "/analytics/dashboard");
+      out("dashboardOut", d);
+      updateKpi(d);
+      renderTrend(d.weekly_trend || []);
+    }
+
+    async function loadWeekly() {
+      const d = await call("GET", "/analytics/weekly-report");
+      out("weeklyOut", d);
+      renderCategoryPie(d.category_breakdown || {});
+    }
+
+    async function loadAlerts() {
+      out("alertOut", await call("GET", "/analytics/alerts"));
+      const hist = await call("GET", "/analytics/alerts/history");
+      renderHistory(hist);
+    }
+
+    document.querySelectorAll("[data-tab]").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("[data-tab]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.getAttribute("data-tab");
+        document.querySelectorAll(".tab").forEach(sec => sec.classList.add("hidden"));
+        document.getElementById(tab).classList.remove("hidden");
+      };
+    });
+
+    document.getElementById("registerBtn").onclick = () => withBusy("registerBtn", async () => {
+      try {
+        const payload = {
+          full_name: document.getElementById("fullName").value || "Пользователь SarfSense",
+          phone: document.getElementById("phone").value,
+          password: document.getElementById("password").value,
+          salary_date: Number(document.getElementById("salaryDate").value || 5)
+        };
+        const data = await call("POST", "/auth/register", payload);
+        notify(`Регистрация успешна: ${data.full_name}`, "success");
+      } catch (e) {
+        notify(e.message, "error", 3600);
+      }
+    });
+
+    document.getElementById("loginBtn").onclick = () => withBusy("loginBtn", async () => {
+      try {
+        const data = await call("POST", "/auth/login", {
+          phone: document.getElementById("phone").value,
+          password: document.getElementById("password").value
+        });
+        token = data.access_token;
+        localStorage.setItem("token", token);
+        setAuthState(true);
+        notify("Вход выполнен успешно", "success");
+        await loadDashboard();
+      } catch (e) {
+        setAuthState(false);
+        notify(e.message, "error", 3600);
+      }
+    });
+
+    document.getElementById("meBtn").onclick = () => withBusy("meBtn", async () => {
+      try {
+        out("dashboardOut", await call("GET", "/auth/me"));
+        notify("Профиль пользователя загружен", "info");
+      } catch (e) {
+        notify(e.message, "error", 3600);
+      }
+    });
+
+    document.getElementById("runDemoBtn").onclick = () => withBusy("runDemoBtn", async () => {
+      try {
+        const d = await call("POST", "/demo/run");
+        out("dashboardOut", d.dashboard);
+        out("weeklyOut", d.weekly_report);
+        updateKpi(d.dashboard);
+        renderTrend(d.dashboard.weekly_trend || []);
+        renderCategoryPie(d.weekly_report.category_breakdown || {});
+        await loadAlerts();
+        notify("Полное демо выполнено", "success");
+      } catch (e) {
+        notify(e.message, "error", 3600);
+      }
+    });
+
+    document.getElementById("seedTxBtn").onclick = () => withBusy("seedTxBtn", async () => {
+      try {
+        out("txOut", await call("POST", "/transactions/import-demo"));
+        notify("Демо‑транзакции импортированы", "success");
+      } catch (e) {
+        notify(e.message, "error", 3600);
+      }
+    });
+
+    document.getElementById("dashboardBtn").onclick = () => withBusy("dashboardBtn", async () => {
+      try {
+        await loadDashboard();
+        notify("Дашборд загружен", "info");
+      } catch (e) {
+        notify(e.message, "error", 3600);
+      }
+    });
+
+    document.getElementById("txListBtn").onclick = () => withBusy("txListBtn", async () => {
+      try { out("txOut", await call("GET", "/transactions")); } catch (e) { notify(e.message, "error", 3600); }
+    });
+
+    document.getElementById("weeklyBtn").onclick = () => withBusy("weeklyBtn", async () => {
+      try {
+        await loadWeekly();
+        notify("Недельный отчёт загружен", "info");
+      } catch (e) {
+        notify(e.message, "error", 3600);
+      }
+    });
+
+    document.getElementById("weeklyGenBtn").onclick = () => withBusy("weeklyGenBtn", async () => {
+      try {
+        const d = await call("POST", "/analytics/weekly-report/generate");
+        out("weeklyOut", d);
+        renderCategoryPie(d.category_breakdown || {});
+        notify("Недельный отчёт сгенерирован", "success");
+      } catch (e) {
+        notify(e.message, "error", 3600);
+      }
+    });
+
+    document.getElementById("alertCheckBtn").onclick = () => withBusy("alertCheckBtn", async () => {
+      try {
+        out("alertOut", await call("POST", "/analytics/alerts/check"));
+        await loadAlerts();
+        notify("Проверка алертов завершена", "info");
+      } catch (e) {
+        notify(e.message, "error", 3600);
+      }
+    });
+
+    document.getElementById("alertListBtn").onclick = () => withBusy("alertListBtn", async () => {
+      try { await loadAlerts(); } catch (e) { notify(e.message, "error", 3600); }
+    });
+
+    document.getElementById("alertHistoryBtn").onclick = () => withBusy("alertHistoryBtn", async () => {
+      try {
+        renderHistory(await call("GET", "/analytics/alerts/history"));
+        notify("История алертов загружена", "info");
+      } catch (e) {
+        notify(e.message, "error", 3600);
+      }
+    });
+
+    document.getElementById("goalCreateBtn").onclick = () => withBusy("goalCreateBtn", async () => {
+      try {
+        out("goalOut", await call("POST", "/goals", {
+          title: document.getElementById("goalTitle").value,
+          target_amount: Number(document.getElementById("goalAmount").value)
+        }));
+        notify("Цель создана", "success");
+      } catch (e) {
+        notify(e.message, "error", 3600);
+      }
+    });
+
+    document.getElementById("goalListBtn").onclick = () => withBusy("goalListBtn", async () => {
+      try { out("goalOut", await call("GET", "/goals")); } catch (e) { notify(e.message, "error", 3600); }
+    });
+
+    document.getElementById("goalTopupBtn").onclick = () => withBusy("goalTopupBtn", async () => {
+      try {
+        out("goalOut", await call("POST", `/goals/${document.getElementById("goalId").value}/top-up`, {
+          amount: Number(document.getElementById("goalTopupAmount").value)
+        }));
+        notify("Цель пополнена", "success");
+      } catch (e) {
+        notify(e.message, "error", 3600);
+      }
+    });
+
+    document.getElementById("budgetCreateBtn").onclick = () => withBusy("budgetCreateBtn", async () => {
+      try {
+        out("budgetOut", await call("POST", "/planning/budgets", {
+          category: document.getElementById("budgetCategory").value,
+          monthly_limit: Number(document.getElementById("budgetLimit").value),
+          month_key: document.getElementById("budgetMonth").value
+        }));
+        notify("Бюджет создан", "success");
+      } catch (e) {
+        notify(e.message, "error", 3600);
+      }
+    });
+
+    document.getElementById("budgetListBtn").onclick = () => withBusy("budgetListBtn", async () => {
+      try { out("budgetOut", await call("GET", "/planning/budgets")); } catch (e) { notify(e.message, "error", 3600); }
+    });
+
+    document.getElementById("autoSaveSetBtn").onclick = () => withBusy("autoSaveSetBtn", async () => {
+      try {
+        out("planOut", await call("POST", "/planning/auto-save", {
+          percent: Number(document.getElementById("autoSavePercent").value || 10),
+          enabled: true
+        }));
+        notify("Правило автосейва обновлено", "success");
+      } catch (e) {
+        notify(e.message, "error", 3600);
+      }
+    });
+
+    document.getElementById("autoSaveGetBtn").onclick = () => withBusy("autoSaveGetBtn", async () => {
+      try { out("planOut", await call("GET", "/planning/auto-save")); } catch (e) { notify(e.message, "error", 3600); }
+    });
+
+    document.getElementById("salaryModeBtn").onclick = () => withBusy("salaryModeBtn", async () => {
+      try {
+        out("planOut", await call("POST", "/planning/salary-mode", {
+          salary_amount: Number(document.getElementById("salaryAmount").value),
+          savings_percent: 20,
+          essentials_percent: 30,
+          emergency_percent: 10
+        }));
+        notify("Режим зарплаты выполнен", "success");
+      } catch (e) {
+        notify(e.message, "error", 3600);
+      }
+    });
+
+    document.getElementById("insightGenBtn").onclick = () => withBusy("insightGenBtn", async () => {
+      try {
+        out("insightOut", await call("POST", "/analytics/insights/generate"));
+        notify("Инсайты сгенерированы", "success");
+      } catch (e) {
+        notify(e.message, "error", 3600);
+      }
+    });
+
+    document.getElementById("insightListBtn").onclick = () => withBusy("insightListBtn", async () => {
+      try { out("insightOut", await call("GET", "/analytics/insights")); } catch (e) { notify(e.message, "error", 3600); }
+    });
+
+    document.getElementById("chatAskBtn").onclick = () => withBusy("chatAskBtn", async () => {
+      try {
+        out("chatOut", await call("POST", "/ai/chat", {
+          message: document.getElementById("chatInput").value || "Как мне откладывать 1 млн в месяц?"
+        }));
+        notify("ИИ‑коуч ответил", "success");
+      } catch (e) {
+        notify(e.message, "error", 3600);
+      }
+    });
+
+    document.getElementById("adminStatsBtn").onclick = () => withBusy("adminStatsBtn", async () => {
+      try { out("adminOut", await call("GET", "/analytics/admin/stats")); } catch (e) { notify(e.message, "error", 3600); }
+    });
+
+    function initDefaults() {
+      const now = new Date();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      document.getElementById("budgetMonth").value = `${now.getFullYear()}-${month}`;
+      document.getElementById("phone").value = document.getElementById("phone").value || "+998901234567";
+      document.getElementById("password").value = document.getElementById("password").value || "demo1234";
+      document.getElementById("salaryDate").value = document.getElementById("salaryDate").value || "5";
+      document.getElementById("autoSavePercent").value = document.getElementById("autoSavePercent").value || "10";
+    }
+
+    initDefaults();
+    setAuthState(Boolean(token));
+    pingApi();
+  </script>
+</body>
+</html>
